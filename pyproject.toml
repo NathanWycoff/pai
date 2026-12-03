@@ -1,0 +1,25 @@
+[project]
+name = "pai-tutor"
+version = "0.1.0"
+description = "Quiz-tutor prototype"
+requires-python = ">=3.10"
+dependencies = [
+    "streamlit",
+    "openai",
+    "pyyaml",
+    "torch",
+    "transformers",
+    "accelerate",
+]
+
+[tool.uv]
+package = false
+
+# Windows/Linux: CPU-only torch (avoids multi-GB CUDA wheels). macOS uses the normal PyPI wheel (MPS).
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform != 'darwin'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

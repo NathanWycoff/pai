@@ -1,0 +1,9 @@
+# Prefer uv (see README). For plain pip, CPU-only torch:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+#   pip install -r requirements.txt
+streamlit
+openai
+pyyaml
+torch
+transformers
+accelerate

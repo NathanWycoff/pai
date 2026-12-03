@@ -1,0 +1,9 @@
+# Placeholder week: replace with a real one from your syllabus.
+topic: Inverse transform sampling
+format: One 10-minute written question, no computer. Derive a sampler and write a few lines of R.
+example_questions:
+  - Derive an inverse-transform sampler for the Exponential(rate) distribution and write R code for it.
+  - A density is f(x) = 2x on [0, 1]. Give an algorithm that turns a Uniform(0,1) draw into a draw from f.
+common_errors:
+  - Inverting the density instead of the CDF.
+  - Forgetting to check the support when solving F(x) = u.
