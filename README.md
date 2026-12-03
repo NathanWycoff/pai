@@ -1,7 +1,9 @@
 # Quiz tutor prototype
 
-A chat tutor for weekly quiz prep. The model gets a system briefing, and a short reminder of its
-job is appended (invisibly to the student) to the student's newest message.
+A chat tutor for weekly quiz prep. The tutor opens each week's chat itself: a short summary of the
+topic, a few options for what to practice, and a question about where to start; it then gives
+practice problems based on the student's choice. The model gets a system briefing, and a short
+reminder of its job is appended (invisibly to the student) to the student's newest message.
 
 ## Run it (Windows, macOS, Linux)
 
@@ -43,6 +45,8 @@ set `HF_HOME` to move them.
 Changes apply to the next message:
 
 - `harness/situation.md`: the briefing sent once as the system prompt
+- `harness/opening.md`: the hidden instruction the tutor answers with its first message, when a
+  student opens a week with no history (use a new Student ID in the sidebar to see it again)
 - `harness/reminder.md`: the reminder block
 - `quizzes/weekNN.yaml`: one file per week (must have a `topic`)
 
@@ -50,7 +54,8 @@ Placeholders: `{{course}}` (`TUTOR_COURSE`), `{{topic}}`, `{{quiz}}`. Files are 
 
 The sidebar sets how often the reminder is sent and shows the last request exactly as the model
 received it. Every turn is logged to `tutor.db` (SQLite, table `turns`); the `reminder` column
-holds the reminder text that accompanied that reply, or NULL.
+holds the hidden text that accompanied that reply (the reminder, or for the opening message the
+opening instruction), or NULL.
 
 ## Without uv
 

@@ -101,13 +101,27 @@ def build_messages(quiz, turns, every=1):
     when the number of student messages so far is a multiple of `every` (0 = never).
     Returns (messages, reminder_text_or_None)."""
     msgs = [{"role": "system", "content": render("situation", quiz)}]
-    msgs += [{"role": t["role"], "content": t["content"]} for t in turns]
+    for t in turns:
+        if t["role"] == "assistant" and msgs[-1]["role"] != "user" and t.get("reminder"):
+            # The tutor's opening message: re-send the hidden instruction it answered, so the
+            # conversation is what the model actually saw (and starts with a user turn, which
+            # some chat templates require).
+            msgs.append({"role": "user", "content": t["reminder"]})
+        msgs.append({"role": t["role"], "content": t["content"]})
     n_student = sum(t["role"] == "user" for t in turns)
     if not (every and n_student and n_student % every == 0 and msgs[-1]["role"] == "user"):
         return msgs, None
     reminder = render("reminder", quiz)
     msgs[-1] = {"role": "user", "content": msgs[-1]["content"] + "\n\n" + reminder}
     return msgs, reminder
+
+
+def opening_messages(quiz):
+    """What the model is sent to write its first message: the briefing plus the hidden
+    instruction in harness/opening.md, in place of a student message."""
+    opening = render("opening", quiz)
+    return [{"role": "system", "content": render("situation", quiz)},
+            {"role": "user", "content": opening}], opening
 
 
 # ---------- LLM ----------
@@ -180,10 +194,23 @@ def llm_chat(messages):
     return "(offline stub: set LLM_BACKEND=hf, or LLM_BASE_URL and LLM_MODEL, to get a real reply)"
 
 
+def _clean(reply):
+    return re.sub(r"<think>.*?</think>", "", reply, flags=re.S).strip()
+
+
+def opening_turn(student, week, chat=llm_chat):
+    """The tutor speaks first: summarize the week's topic, suggest what to practice, ask where
+    to start. Logged as an assistant turn whose `reminder` column holds the hidden instruction."""
+    msgs, opening = opening_messages(load_quiz(week))
+    text = _clean(chat(msgs))
+    log_turn(student, week, "assistant", text, opening)
+    return {"content": text, "reminder": opening, "messages": msgs}
+
+
 def tutor_turn(student, week, user_msg, every=1, chat=llm_chat):
     """Log the student's message, call the model, log and return its reply."""
     log_turn(student, week, "user", user_msg)
     msgs, reminder = build_messages(load_quiz(week), history(student, week), every)
-    text = re.sub(r"<think>.*?</think>", "", chat(msgs), flags=re.S).strip()
+    text = _clean(chat(msgs))
     log_turn(student, week, "assistant", text, reminder)
     return {"content": text, "reminder": reminder, "messages": msgs}
